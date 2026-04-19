@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Habit RPG Local</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@500;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0d12;--surface:#131722;--surface-2:#181d29;--surface-3:#202637;--border:rgba(255,255,255,.08);
+  --text:#edf1f7;--muted:#9da7bc;--faint:#67718a;--gold:#f3c55a;--gold-2:#7b5a14;--teal:#5bd9d0;--green:#6fe28b;
+  --orange:#ff9966;--red:#ff6b6b;--purple:#a78bfa;--shadow:0 12px 40px rgba(0,0,0,.28);--r:20px;
+}
+*{box-sizing:border-box} html,body{margin:0;padding:0;background:radial-gradient(circle at top,#171d2b 0%, #0b0d12 40%);color:var(--text);font-family:'Inter',sans-serif}
+body{min-height:100vh} button,input,select,textarea{font:inherit} button{cursor:pointer}
+.app{max-width:460px;margin:0 auto;min-height:100vh;padding:18px 16px 32px}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.015));border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow)}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;padding:6px 2px}
+.brand{font-family:'Exo 2',sans-serif;font-size:20px;font-weight:800;letter-spacing:.2px}
+.icon-btn{width:42px;height:42px;border-radius:14px;border:1px solid var(--border);background:var(--surface);color:var(--text)}
+.hero{padding:18px;background:linear-gradient(180deg,rgba(243,197,90,.12),rgba(255,255,255,.02));display:grid;grid-template-columns:100px 1fr;gap:14px;align-items:center}
+.avatar-wrap{display:flex;flex-direction:column;align-items:center;gap:10px}
+.avatar{width:92px;height:92px;border-radius:28px;background:linear-gradient(135deg,#2a3045,#161b28);border:1px solid rgba(243,197,90,.25);display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:44px}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.avatar-mini{font-size:12px;color:var(--muted)}
+.hero-right{display:flex;flex-direction:column;gap:10px}
+.name{font-family:'Exo 2',sans-serif;font-size:24px;font-weight:800;line-height:1.05}
+.rank-line{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.rank-badge{padding:8px 12px;border-radius:999px;background:rgba(167,139,250,.14);border:1px solid rgba(167,139,250,.28);color:#d7cbff;font-size:12px;font-weight:700}
+.total-xp{font-family:'Exo 2',sans-serif;font-size:22px;font-weight:800;color:var(--gold)}
+.meter{height:10px;border-radius:999px;background:rgba(255,255,255,.06);overflow:hidden}
+.meter > span{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--gold),#ffe69b)}
+.subline{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:12px}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+.stat{padding:14px 10px;text-align:center;background:var(--surface);border:1px solid var(--border);border-radius:18px}
+.stat .v{font-family:'Exo 2',sans-serif;font-size:21px;font-weight:800}
+.stat .l{font-size:11px;color:var(--muted);margin-top:4px}
+.section{margin-top:14px}
+.section .head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;padding:0 2px}
+.h{font-family:'Exo 2',sans-serif;font-size:14px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--muted)}
+.sub{font-size:12px;color:var(--muted)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{padding:10px 12px;border-radius:16px;background:var(--surface);border:1px solid var(--border);font-size:12px}
+.list{display:flex;flex-direction:column;gap:10px}
+.task{padding:14px;background:var(--surface);border:1px solid var(--border);border-radius:18px;display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center}
+.task-left{display:flex;flex-direction:column;gap:4px}
+.task-name{font-size:15px;font-weight:600;color:#edf1f7}
+.task-meta{font-size:12px;color:rgba(255,255,255,.55)}
+.check{width:28px;height:28px;border-radius:10px;border:2px solid rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center}
+.task.done .check{background:var(--gold);color:#111;border-color:var(--gold)}
+.number-input{width:72px;text-align:center;padding:10px 10px;border-radius:14px;background:#0e121b;border:1px solid var(--border);color:#edf1f7;font-weight:600}
+.primary,.secondary,.danger{width:100%;border:none;border-radius:16px;padding:14px 16px;font-weight:700}
+.primary{background:var(--gold);color:#111}
+.secondary{background:var(--surface);border:1px solid var(--border);color:var(--text)}
+.danger{background:rgba(255,107,107,.12);border:1px solid rgba(255,107,107,.2);color:#ffb5b5}
+.xp-box{padding:14px;border-radius:18px;background:rgba(243,197,90,.08);border:1px solid rgba(243,197,90,.16);display:flex;align-items:center;justify-content:space-between;margin-top:10px}
+.xp-big{font-family:'Exo 2',sans-serif;font-weight:800;font-size:24px;color:var(--gold)}
+.streak-cards{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.streak-card{padding:14px;background:var(--surface);border:1px solid var(--border);border-radius:18px}
+.streak-title{font-size:11px;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);margin-bottom:8px}
+.streak-value{font-family:'Exo 2',sans-serif;font-size:22px;font-weight:800}
+.levels{display:flex;flex-direction:column;gap:10px}
+.level-item{padding:12px 14px;background:var(--surface);border:1px solid var(--border);border-radius:16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.level-name{font-weight:700;font-size:14px}.level-range{color:var(--muted);font-size:12px}
+.level-item.active{border-color:rgba(243,197,90,.35);background:rgba(243,197,90,.08)}
+.days{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.day{padding:10px 6px;background:var(--surface);border:1px solid var(--border);border-radius:18px;text-align:center}
+.day-label{font-size:10px;color:var(--muted);margin-bottom:6px;text-transform:uppercase}
+.day-xp{font-size:11px;color:var(--muted);margin-top:4px}
+.ring{width:52px;height:52px;margin:0 auto;display:block}
+.ring-bg{fill:none;stroke:rgba(255,255,255,.08);stroke-width:8}
+.ring-fill{fill:none;stroke:var(--teal);stroke-width:8;stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%}
+.drawer{position:fixed;inset:0;background:rgba(7,9,14,.58);backdrop-filter:blur(6px);display:none;align-items:flex-end;justify-content:center;padding:14px;z-index:30}
+.drawer.open{display:flex}
+.panel{max-width:460px;width:100%;max-height:88vh;overflow:auto;background:#10141e;border:1px solid var(--border);border-radius:28px;padding:18px}
+.panel h2{margin:0 0 12px;font-family:'Exo 2',sans-serif;font-size:22px}
+.group{margin-top:14px;padding:14px;background:var(--surface);border:1px solid var(--border);border-radius:20px}
+.group-title{font-size:12px;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);margin-bottom:12px;font-weight:700}
+.field{display:flex;flex-direction:column;gap:7px;margin-top:10px}
+.field label{font-size:12px;color:var(--muted)}
+.input, .textarea{width:100%;padding:12px 14px;border-radius:14px;background:#0d1118;border:1px solid var(--border);color:var(--text)}
+.inline{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row{display:grid;grid-template-columns:1fr auto auto auto;gap:8px;align-items:end;margin-top:10px}
+.row-3{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:end;margin-top:10px}
+.pill{padding:10px 12px;border-radius:14px;background:#0d1118;border:1px solid var(--border);color:var(--text);min-width:80px}
+.mini{padding:10px 12px;border-radius:14px;background:var(--surface-3);color:var(--text);border:1px solid var(--border)}
+.hint{font-size:12px;color:var(--muted);line-height:1.5;margin-top:8px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.notice{font-size:12px;color:var(--muted);text-align:center;min-height:18px;margin-top:8px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+.tab{padding:11px;border-radius:14px;background:var(--surface);border:1px solid var(--border);text-align:center;font-size:12px;color:var(--muted)}
+.tab.active{color:#111;background:var(--gold);border-color:var(--gold);font-weight:700}
+.hidden{display:none!important}
+footer{padding:18px 0 6px;text-align:center;color:var(--faint);font-size:11px}
+@media (max-width:380px){.hero{grid-template-columns:84px 1fr}.avatar{width:80px;height:80px}.stats-grid{grid-template-columns:repeat(2,1fr)}.days{grid-template-columns:repeat(4,1fr)}.streak-cards{grid-template-columns:1fr}.row{grid-template-columns:1fr 1fr}.row button:last-child{grid-column:1/-1}.row-3{grid-template-columns:1fr 1fr}.row-3 button:last-child{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<div class="drawer" id="drawer">
+  <div class="panel">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+      <h2>Настройки</h2>
+      <button class="icon-btn" id="closeDrawer" aria-label="Закрыть">✕</button>
+    </div>
+    <div class="group">
+      <div class="group-title">Профиль</div>
+      <div class="field"><label>Название трекера</label><input class="input" id="appTitleInput" /></div>
+      <div class="field"><label>Имя персонажа</label><input class="input" id="nameInput" /></div>
+      <div class="inline">
+        <div class="field"><label>Аватар-эмодзи</label><input class="input" id="emojiInput" maxlength="4" /></div>
+        <div class="field"><label>Цель XP в день</label><input class="input" id="dailyGoalInput" type="number" min="1" /></div>
+      </div>
+      <div class="field"><label>Или загрузить фото</label><input class="input" id="avatarFile" type="file" accept="image/*" /></div>
+      <div class="field"><label>Дата старта системы</label><input class="input" id="startDateInput" type="date" /></div>
+    </div>
+
+    <div class="group">
+      <div class="group-title">Штрафы и стрик</div>
+      <div class="inline">
+        <div class="field"><label>Штраф за незаполненный день</label><input class="input" id="missPenaltyInput" type="number" /></div>
+        <div class="field"><label>XP порог для стрика</label><input class="input" id="streakThresholdInput" type="number" min="0" /></div>
+      </div>
+      <div id="streakRulesList"></div>
+      <div class="row-3">
+        <div class="field"><label>Дней</label><input class="input" id="newStreakDays" type="number" min="1" value="3" /></div>
+        <div class="field"><label>Бонус XP</label><input class="input" id="newStreakBonus" type="number" min="1" value="5" /></div>
+        <button class="mini" id="addStreakRule">+ Добавить</button>
+      </div>
+    </div>
+
+    <div class="group">
+      <div class="group-title">Звания</div>
+      <div id="levelsList"></div>
+      <div class="hint">Диапазоны идут подряд. Верхняя граница текущего уровня автоматически считается как следующий минимум - 1.</div>
+      <div class="row">
+        <div class="field"><label>Название</label><input class="input" id="newLevelName" /></div>
+        <div class="field"><label>От XP</label><input class="input" id="newLevelMin" type="number" min="0" value="800" /></div>
+        <div class="field"><label>Цвет</label><input class="input" id="newLevelColor" type="color" value="#f3c55a" /></div>
+        <button class="mini" id="addLevelBtn">+ Уровень</button>
+      </div>
+    </div>
+
+    <div class="group">
+      <div class="group-title">Личные задания</div>
+      <div id="tasksList"></div>
+      <div class="row">
+        <div class="field"><label>Название</label><input class="input" id="newTaskName" /></div>
+        <div class="field"><label>Тип</label>
+          <select class="pill" id="newTaskType"><option value="checkbox">Чекбокс</option><option value="number">Число</option></select>
+        </div>
+        <div class="field"><label>XP</label><input class="input" id="newTaskPoints" type="number" min="1" value="3" /></div>
+        <button class="mini" id="addTaskBtn">+ Задание</button>
+      </div>
+    </div>
+
+    <div class="group">
+      <div class="group-title">Сохранение</div>
+      <div class="actions">
+        <button class="secondary" id="exportBtn">Экспорт JSON</button>
+        <label class="secondary" style="display:flex;align-items:center;justify-content:center">Импорт JSON<input id="importInput" type="file" accept="application/json" class="hidden"></label>
+      </div>
+      <button class="danger" id="resetBtn" style="margin-top:10px">Сбросить демо-данные</button>
+      <div class="hint">Эта версия работает без Notion. Данные держатся в памяти и сохраняются через экспорт/импорт JSON файла.</div>
+    </div>
+    <div class="notice" id="panelNotice"></div>
+  </div>
+</div>
+<script>
+const todayISO = () => new Date().toISOString().split('T')[0];
+const dayMs = 86400000;
+const fmtDate = d => new Date(d + 'T12:00:00').toLocaleDateString('ru-RU',{day:'numeric',month:'short'});
+const shortDay = d => new Date(d + 'T12:00:00').toLocaleDateString('ru-RU',{weekday:'short'}).slice(0,2);
+const uid = () => Math.random().toString(36).slice(2,10);
+const clamp = (n,min,max) => Math.max(min, Math.min(max, n));
+const safeNum = v => Number(v) || 0;
+
+const defaultState = {
+  appTitle:'Habit RPG',
+  profile:{name:'IMMORTAL', avatarEmoji:'⚔️', avatarImage:'', startDate:todayISO()},
+  dailyGoal:20,
+  missPenalty:10,
+  streakThreshold:15,
+  streakRules:[{id:uid(),days:3,bonus:5},{id:uid(),days:7,bonus:15},{id:uid(),days:14,bonus:30},{id:uid(),days:21,bonus:50}],
+  levels:[
+    {id:uid(),min:0,name:'10XHABITS BOY',color:'#8cb4ff'},
+    {id:uid(),min:81,name:'NEW HABITS',color:'#68e1d0'},
+    {id:uid(),min:161,name:'STABILITY PLAN',color:'#8fe388'},
+    {id:uid(),min:261,name:'TRAIN DISCIPLINE',color:'#ffad6b'},
+    {id:uid(),min:381,name:'IMMORTAL CHARACTER',color:'#f3c55a'}
+  ],
+  tasks:[
+    {id:uid(),name:'Подъём до 8:00',type:'checkbox',points:2},
+    {id:uid(),name:'No Reels',type:'checkbox',points:3},
+    {id:uid(),name:'Тренировка',type:'checkbox',points:5},
+    {id:uid(),name:'Планировка дня',type:'checkbox',points:2},
+    {id:uid(),name:'Творчество',type:'number',points:2},
+    {id:uid(),name:'Работа',type:'number',points:2}
+  ],
+  entries:{}
+};
+
+let state = JSON.parse(JSON.stringify(defaultState));
+
+function ensureToday(){
+  const t = todayISO();
+  if(!state.entries[t]){
+    state.entries[t] = {tasks:{}, note:''};
+  }
+  state.tasks.forEach(task=>{
+    if(state.entries[t].tasks[task.id] === undefined){
+      state.entries[t].tasks[task.id] = task.type === 'checkbox' ? false : 0;
+    }
+  });
+}
+
+function syncTaskShape(){
+  Object.values(state.entries).forEach(entry=>{
+    state.tasks.forEach(task=>{
+      if(entry.tasks[task.id] === undefined) entry.tasks[task.id] = task.type === 'checkbox' ? false : 0;
+    });
+    Object.keys(entry.tasks).forEach(taskId=>{
+      if(!state.tasks.find(t=>t.id===taskId)) delete entry.tasks[taskId];
+    });
+  });
+  ensureToday();
+}
+
+function dateRange(from, to){
+  const out=[]; let d = new Date(from + 'T12:00:00'); const end = new Date(to + 'T12:00:00');
+  while(d <= end){ out.push(d.toISOString().split('T')[0]); d = new Date(d.getTime()+dayMs); }
+  return out;
+}
+
+function dailyBaseXP(date){
+  const e = state.entries[date]; if(!e) return 0;
+  return state.tasks.reduce((sum,task)=>{
+    const val = e.tasks[task.id];
+    if(task.type === 'checkbox') return sum + (val ? safeNum(task.points) : 0);
+    return sum + safeNum(val) * safeNum(task.points);
+  },0);
+}
+
+function streakBonusFor(baseXP){
+  const streak = activeStreak();
+  if(baseXP < state.streakThreshold) return 0;
+  return state.streakRules.filter(r => streak >= safeNum(r.days)).sort((a,b)=>b.days-a.days)[0]?.bonus || 0;
+}
+
+function activeStreak(){
+  const dates = dateRange(state.profile.startDate || todayISO(), todayISO());
+  let count = 0;
+  for(let i=dates.length-1;i>=0;i--){
+    const day = dates[i];
+    const base = dailyBaseXP(day);
+    if(base >= state.streakThreshold) count++; else break;
+  }
+  return count;
+}
+
+function totalStats(){
+  const dates = dateRange(state.profile.startDate || todayISO(), todayISO());
+  let baseXP = 0, bonusXP = 0, filled = 0, missed = 0;
+  dates.forEach(day=>{
+    const base = dailyBaseXP(day);
+    if(base > 0) filled++;
+    if(day < todayISO() && base === 0) missed++;
+    baseXP += base;
+  });
+  const streak = activeStreak();
+  state.streakRules.forEach(r=>{ if(streak >= safeNum(r.days)) bonusXP = Math.max(bonusXP, safeNum(r.bonus)); });
+  const penalty = missed * safeNum(state.missPenalty);
+  const total = Math.max(0, baseXP + bonusXP - penalty);
+  return {baseXP,bonusXP,filled,missed,penalty,total,streak};
+}
+
+function currentLevel(total){
+  const levels = [...state.levels].sort((a,b)=>a.min-b.min);
+  let current = levels[0];
+  for(const l of levels){ if(total >= safeNum(l.min)) current = l; }
+  const idx = levels.findIndex(l => l.id === current.id);
+  const next = levels[idx+1] || null;
+  return {current,next,levels};
+}
+
+function last30Days(){
+  const out=[];
+  for(let i=29;i>=0;i--){
+    const d = new Date(Date.now() - i*dayMs).toISOString().split('T')[0];
+    const base = dailyBaseXP(d);
+    const pct = clamp(Math.round((base / Math.max(1, state.dailyGoal)) * 100),0,100);
+    out.push({date:d,base,pct});
+  }
+  return out;
+}
+
+function setTaskValue(taskId,value){ ensureToday(); state.entries[todayISO()].tasks[taskId]=value; render(); }
+
+function saveJson(){
+  const blob = new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'habit-rpg-data.json'; a.click();
+  setNotice('JSON экспортирован');
+}
+
+function importJson(file){
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      state = parsed;
+      if(!state.entries) state.entries = {};
+      syncTaskShape();
+      render();
+      setNotice('JSON импортирован');
+    } catch(err){ setNotice('Не удалось прочитать JSON'); }
+  };
+  reader.readAsText(file);
+}
+
+function setNotice(text){ const el=document.getElementById('panelNotice'); if(el){ el.textContent=text; setTimeout(()=>{ if(el.textContent===text) el.textContent=''; },2200); } }
+function openDrawer(){ document.getElementById('drawer').classList.add('open'); fillPanel(); }
+function closeDrawer(){ document.getElementById('drawer').classList.remove('open'); }
+
+function fillPanel(){
+  document.getElementById('appTitleInput').value = state.appTitle;
+  document.getElementById('nameInput').value = state.profile.name;
+  document.getElementById('emojiInput').value = state.profile.avatarEmoji || '';
+  document.getElementById('dailyGoalInput').value = state.dailyGoal;
+  document.getElementById('startDateInput').value = state.profile.startDate || todayISO();
+  document.getElementById('missPenaltyInput').value = state.missPenalty;
+  document.getElementById('streakThresholdInput').value = state.streakThreshold;
+
+  const tasksList = document.getElementById('tasksList');
+  tasksList.innerHTML = state.tasks.map(task => `
+    <div class="row" style="grid-template-columns:1fr 96px 80px 56px">
+      <input class="input" value="${escapeHtml(task.name)}" data-task-name="${task.id}">
+      <select class="pill" data-task-type="${task.id}">
+        <option value="checkbox" ${task.type==='checkbox'?'selected':''}>Чек</option>
+        <option value="number" ${task.type==='number'?'selected':''}>Число</option>
+      </select>
+      <input class="input" type="number" min="1" value="${task.points}" data-task-points="${task.id}">
+      <button class="danger" data-remove-task="${task.id}">✕</button>
+    </div>`).join('');
+
+  const streakRulesList = document.getElementById('streakRulesList');
+  streakRulesList.innerHTML = [...state.streakRules].sort((a,b)=>a.days-b.days).map(rule => `
+    <div class="row-3">
+      <input class="input" type="number" min="1" value="${rule.days}" data-rule-days="${rule.id}">
+      <input class="input" type="number" min="1" value="${rule.bonus}" data-rule-bonus="${rule.id}">
+      <button class="danger" data-remove-rule="${rule.id}">✕</button>
+    </div>`).join('');
+
+  const levels = [...state.levels].sort((a,b)=>a.min-b.min);
+  const levelsList = document.getElementById('levelsList');
+  levelsList.innerHTML = levels.map(level => `
+    <div class="row" style="grid-template-columns:1fr 88px 70px 56px">
+      <input class="input" value="${escapeHtml(level.name)}" data-level-name="${level.id}">
+      <input class="input" type="number" min="0" value="${level.min}" data-level-min="${level.id}">
+      <input class="input" type="color" value="${level.color}" data-level-color="${level.id}">
+      <button class="danger" data-remove-level="${level.id}">✕</button>
+    </div>`).join('');
+
+  bindPanelActions();
+}
+
+function bindPanelActions(){
+  document.querySelectorAll('[data-task-name]').forEach(el=>el.oninput=e=>{ state.tasks.find(t=>t.id===el.dataset.taskName).name=e.target.value; render(); fillPanel(); });
+  document.querySelectorAll('[data-task-type]').forEach(el=>el.onchange=e=>{ const t=state.tasks.find(x=>x.id===el.dataset.taskType); t.type=e.target.value; syncTaskShape(); render(); fillPanel(); });
+  document.querySelectorAll('[data-task-points]').forEach(el=>el.oninput=e=>{ state.tasks.find(t=>t.id===el.dataset.taskPoints).points=safeNum(e.target.value); render(); });
+  document.querySelectorAll('[data-remove-task]').forEach(el=>el.onclick=()=>{ state.tasks=state.tasks.filter(t=>t.id!==el.dataset.removeTask); syncTaskShape(); render(); fillPanel(); });
+
+  document.querySelectorAll('[data-rule-days]').forEach(el=>el.oninput=e=>{ state.streakRules.find(r=>r.id===el.dataset.ruleDays).days=safeNum(e.target.value); render(); });
+  document.querySelectorAll('[data-rule-bonus]').forEach(el=>el.oninput=e=>{ state.streakRules.find(r=>r.id===el.dataset.ruleBonus).bonus=safeNum(e.target.value); render(); });
+  document.querySelectorAll('[data-remove-rule]').forEach(el=>el.onclick=()=>{ state.streakRules=state.streakRules.filter(r=>r.id!==el.dataset.removeRule); render(); fillPanel(); });
+
+  document.querySelectorAll('[data-level-name]').forEach(el=>el.oninput=e=>{ state.levels.find(l=>l.id===el.dataset.levelName).name=e.target.value; render(); fillPanel(); });
+  document.querySelectorAll('[data-level-min]').forEach(el=>el.oninput=e=>{ state.levels.find(l=>l.id===el.dataset.levelMin).min=safeNum(e.target.value); state.levels.sort((a,b)=>a.min-b.min); render(); fillPanel(); });
+  document.querySelectorAll('[data-level-color]').forEach(el=>el.oninput=e=>{ state.levels.find(l=>l.id===el.dataset.levelColor).color=e.target.value; render(); });
+  document.querySelectorAll('[data-remove-level]').forEach(el=>el.onclick=()=>{ if(state.levels.length<=1) return; state.levels=state.levels.filter(l=>l.id!==el.dataset.removeLevel); render(); fillPanel(); });
+}
+
+function escapeHtml(s){ return String(s||'').replace(/[&<>\"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m])); }
+
+function render(){
+  syncTaskShape();
+  const app = document.getElementById('app');
+  const stats = totalStats();
+  const lv = currentLevel(stats.total);
+  const current = lv.current;
+  const next = lv.next;
+  const progress = next ? clamp(Math.round(((stats.total-current.min)/(next.min-current.min))*100),0,100) : 100;
+  const today = state.entries[todayISO()];
+  const todayBase = dailyBaseXP(todayISO());
+  const todayBonus = streakBonusFor(todayBase);
+  const todayTotal = todayBase + todayBonus;
+  const circles = last30Days();
+
+
+    const challengeDays = state.challenge ? (() => {
+      const start = new Date(state.challenge.start + 'T12:00:00');
+      const end = new Date(state.challenge.end + 'T12:00:00');
+      const todayD = new Date(todayISO() + 'T12:00:00');
+      const total = Math.round((end - start) / dayMs) + 1;
+      const passed = Math.max(0, Math.min(total, Math.round((todayD - start) / dayMs) + 1));
+      const pct = Math.round((passed / total) * 100);
+      const remain = Math.max(0, Math.round((end - todayD) / dayMs));
+      return {total, passed, pct, remain};
+    })() : null;
+
+  app.innerHTML = `
+    <div class="topbar">
+      <div class="brand">${escapeHtml(state.appTitle)}</div>
+      <div style="display:flex;gap:8px"><button class="icon-btn" id="calBtn" aria-label="Челлендж">🗓</button><button class="icon-btn" id="settingsBtn" aria-label="Настройки">⚙️</button></div>
+    </div>
+    ${challengeDays ? `<div style="padding:12px 14px;margin-bottom:4px;background:rgba(91,217,208,.07);border:1px solid rgba(91,217,208,.18);border-radius:18px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <div style="font-size:13px;font-weight:700;color:var(--teal)">🎯 Челлендж</div>
+        <div style="font-size:12px;color:var(--muted)">${state.challenge.start} → ${state.challenge.end}</div>
+      </div>
+      <div style="height:7px;border-radius:999px;background:rgba(255,255,255,.06);overflow:hidden;margin-bottom:6px">
+        <div style="height:100%;width:${challengeDays.pct}%;border-radius:999px;background:linear-gradient(90deg,var(--teal),#8ff3ee)"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted)">
+        <span>День ${challengeDays.passed} из ${challengeDays.total}</span>
+        <span>Осталось ${challengeDays.remain} дн.</span>
+      </div>
+    </div>` : ''}
+
+    <section class="card hero">
+      <div class="avatar-wrap">
+        <div class="avatar">${state.profile.avatarImage ? `<img src="${state.profile.avatarImage}" alt="Аватар">` : escapeHtml(state.profile.avatarEmoji || '⚔️')}</div>
+        <div class="avatar-mini">профиль героя</div>
+      </div>
+      <div class="hero-right">
+        <div class="name">${escapeHtml(state.profile.name)}</div>
+        <div class="rank-line">
+          <div class="rank-badge" style="background:${hexToAlpha(current.color,.16)};border-color:${hexToAlpha(current.color,.32)};color:${current.color}">${escapeHtml(current.name)}</div>
+          <div class="total-xp">${stats.total} XP</div>
+        </div>
+        <div class="meter"><span style="width:${progress}%;background:linear-gradient(90deg,${current.color},#ffe69b)"></span></div>
+        <div class="subline">
+          <span>${next ? `До ${escapeHtml(next.name)}` : 'Максимальный ранг'}</span>
+          <span>${next ? (next.min - stats.total) + ' XP' : 'Готово'}</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="stats-grid">
+      <div class="stat card"><div class="v">${stats.filled}</div><div class="l">заполнено</div></div>
+      <div class="stat card"><div class="v">${stats.streak}🔥</div><div class="l">активный стрик</div></div>
+      <div class="stat card"><div class="v">-${stats.penalty}</div><div class="l">штрафы</div></div>
+      <div class="stat card"><div class="v">+${stats.bonusXP}</div><div class="l">бонус стрика</div></div>
+    </section>
+
+    <section class="section">
+      <div class="head"><div class="h">Сегодня</div><div class="sub">${new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'})}</div></div>
+      <div class="list card" style="padding:12px">
+        ${state.tasks.map(task => {
+          const val = today.tasks[task.id];
+          if(task.type === 'checkbox'){
+            return `<button class="task ${val ? 'done':''}" data-toggle="${task.id}"><div class="task-left"><div class="task-name">${escapeHtml(task.name)}</div><div class="task-meta">+${task.points} XP</div></div><div class="check">${val ? '✓' : ''}</div></button>`;
+          }
+          return `<div class="task"><div class="task-left"><div class="task-name">${escapeHtml(task.name)}</div><div class="task-meta">${task.points} XP за единицу</div></div><input class="number-input" type="number" min="0" value="${val || ''}" placeholder="0" data-number="${task.id}"></div>`;
+        }).join('')}
+        <div class="xp-box"><div><div class="sub">Сегодня заработано</div><div class="xp-big">+${todayTotal} XP</div></div><div class="chips"><div class="chip">база +${todayBase}</div><div class="chip">стрик +${todayBonus}</div></div></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="head"><div class="h">Стрики</div><div class="sub">порог ${state.streakThreshold} XP в день</div></div>
+      <div class="streak-cards">
+        <div class="streak-card card"><div class="streak-title">Активная серия</div><div class="streak-value">${stats.streak} дней</div></div>
+        <div class="streak-card card"><div class="streak-title">Штраф за пропуск</div><div class="streak-value">-${state.missPenalty} XP</div></div>
+        ${[...state.streakRules].sort((a,b)=>a.days-b.days).map(r=>`<div class="streak-card card"><div class="streak-title">${r.days} дней подряд</div><div class="streak-value">+${r.bonus} XP</div></div>`).join('')}
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="head"><div class="h">Звания</div><div class="sub">сколько осталось до следующего</div></div>
+      <div class="levels card" style="padding:12px">
+        ${lv.levels.map((level,idx)=>{
+          const nextLv = lv.levels[idx+1];
+          const range = nextLv ? `${level.min}-${nextLv.min-1} XP` : `${level.min}+ XP`;
+          const remain = stats.total < level.min ? `${level.min - stats.total} XP` : (nextLv && stats.total < nextLv.min ? `${nextLv.min - stats.total} XP до следующего` : 'достигнуто');
+          return `<div class="level-item ${level.id===current.id?'active':''}"><div><div class="level-name" style="color:${level.color}">${escapeHtml(level.name)}</div><div class="level-range">${range}</div></div><div class="level-range">${remain}</div></div>`;
+        }).join('')}
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="head"><div class="h">30 дней</div><div class="sub">круги заполняются от цели ${state.dailyGoal} XP</div></div>
+      <div class="card" style="padding:12px">
+        <div class="days">
+          ${circles.map(day=>{
+            const r = 22, c = 2*Math.PI*r, offset = c - (c*day.pct/100);
+            return `<div class="day"><div class="day-label">${shortDay(day.date)}</div><svg class="ring" viewBox="0 0 60 60" aria-hidden="true"><circle class="ring-bg" cx="30" cy="30" r="22"></circle><circle class="ring-fill" cx="30" cy="30" r="22" stroke-dasharray="${c.toFixed(2)}" stroke-dashoffset="${offset.toFixed(2)}" style="stroke:${day.pct>=100?'var(--gold)':'var(--teal)'}"></circle><text x="30" y="34" text-anchor="middle" fill="var(--text)" font-size="12" font-weight="700">${day.pct}</text></svg><div class="day-xp">${fmtDate(day.date)}</div><div class="day-xp">${day.base} XP</div></div>`;
+          }).join('')}
+        </div>
+      </div>
+    </section>
+
+    <footer>Локальная версия без Notion · используй экспорт JSON, чтобы сохранить прогресс</footer>
+  `;
+
+  document.getElementById('settingsBtn').onclick = openDrawer;
+  document.getElementById('calBtn').onclick = openCalModal;
+  app.querySelectorAll('[data-toggle]').forEach(btn=>btn.onclick=()=>{ const id=btn.dataset.toggle; setTaskValue(id,!today.tasks[id]); });
+  app.querySelectorAll('[data-number]').forEach(input=>input.oninput=e=>setTaskValue(input.dataset.number, safeNum(e.target.value)));
+}
+
+function hexToAlpha(hex,a){
+  const h = hex.replace('#','');
+  const n = h.length===3 ? h.split('').map(x=>x+x).join('') : h;
+  const r = parseInt(n.slice(0,2),16), g = parseInt(n.slice(2,4),16), b = parseInt(n.slice(4,6),16);
+  return `rgba(${r},${g},${b},${a})`;
+}
+
+document.getElementById('closeDrawer').onclick = closeDrawer;
+document.getElementById('drawer').addEventListener('click',e=>{ if(e.target.id==='drawer') closeDrawer(); });
+document.getElementById('appTitleInput').oninput = e=>{ state.appTitle=e.target.value; render(); };
+document.getElementById('nameInput').oninput = e=>{ state.profile.name=e.target.value; render(); };
+document.getElementById('emojiInput').oninput = e=>{ state.profile.avatarEmoji=e.target.value; if(e.target.value) state.profile.avatarImage=''; render(); };
+document.getElementById('dailyGoalInput').oninput = e=>{ state.dailyGoal=Math.max(1,safeNum(e.target.value)); render(); };
+document.getElementById('startDateInput').oninput = e=>{ state.profile.startDate=e.target.value || todayISO(); render(); };
+document.getElementById('missPenaltyInput').oninput = e=>{ state.missPenalty=safeNum(e.target.value); render(); };
+document.getElementById('streakThresholdInput').oninput = e=>{ state.streakThreshold=safeNum(e.target.value); render(); };
+document.getElementById('avatarFile').onchange = e=>{
+  const file = e.target.files?.[0]; if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => { state.profile.avatarImage = ev.target.result; render(); setNotice('Аватар обновлён'); };
+  reader.readAsDataURL(file);
+};
+document.getElementById('addTaskBtn').onclick = ()=>{
+  const name = document.getElementById('newTaskName').value.trim();
+  const type = document.getElementById('newTaskType').value;
+  const points = safeNum(document.getElementById('newTaskPoints').value) || 1;
+  if(!name) return setNotice('Введите название задания');
+  state.tasks.push({id:uid(),name,type,points});
+  document.getElementById('newTaskName').value=''; syncTaskShape(); render(); fillPanel();
+};
+document.getElementById('addStreakRule').onclick = ()=>{
+  const days = safeNum(document.getElementById('newStreakDays').value); const bonus = safeNum(document.getElementById('newStreakBonus').value);
+  if(!days || !bonus) return setNotice('Заполни дни и бонус');
+  state.streakRules.push({id:uid(),days,bonus}); render(); fillPanel();
+};
+document.getElementById('addLevelBtn').onclick = ()=>{
+  const name = document.getElementById('newLevelName').value.trim(); const min = safeNum(document.getElementById('newLevelMin').value); const color = document.getElementById('newLevelColor').value;
+  if(!name) return setNotice('Введите название звания');
+  state.levels.push({id:uid(),name,min,color}); state.levels.sort((a,b)=>a.min-b.min); document.getElementById('newLevelName').value=''; render(); fillPanel();
+};
+document.getElementById('exportBtn').onclick = saveJson;
+document.getElementById('importInput').onchange = e=>{ const file = e.target.files?.[0]; if(file) importJson(file); e.target.value=''; };
+document.getElementById('resetBtn').onclick = ()=>{ state = JSON.parse(JSON.stringify(defaultState)); ensureToday(); render(); fillPanel(); setNotice('Сброшено'); };
+
+ensureToday();
+render();
+
+// ── Calendar challenge modal ────────────────────────────────────────────
+if(!state.challenge) state.challenge = null;
+
+function openCalModal(){
+  document.getElementById('calModal').classList.add('open');
+  const today = todayISO();
+  const sInput = document.getElementById('calStartDate');
+  const eInput = document.getElementById('calEndDate');
+  sInput.value = state.challenge ? state.challenge.start : today;
+  if(!state.challenge){
+    const d = new Date(today + 'T12:00:00'); d.setDate(d.getDate()+21);
+    eInput.value = d.toISOString().split('T')[0];
+  } else {
+    eInput.value = state.challenge.end;
+  }
+  updateCalDuration();
+}
+
+function updateCalDuration(){
+  const s = document.getElementById('calStartDate').value;
+  const e = document.getElementById('calEndDate').value;
+  const el = document.getElementById('calDuration');
+  if(!s || !e){ el.textContent = 'Выбери даты'; return; }
+  const start = new Date(s + 'T12:00:00'), end = new Date(e + 'T12:00:00');
+  const days = Math.round((end - start) / dayMs) + 1;
+  if(days <= 0){ el.textContent = '⚠️ Дата конца раньше начала'; return; }
+  el.textContent = '📅 ' + days + ' дней  ·  ' + s + ' → ' + e;
+}
+
+document.getElementById('calStartDate').addEventListener('input', updateCalDuration);
+document.getElementById('calEndDate').addEventListener('input', updateCalDuration);
+document.getElementById('closeCalModal').onclick = () => document.getElementById('calModal').classList.remove('open');
+document.getElementById('calCancel').onclick = () => document.getElementById('calModal').classList.remove('open');
+document.getElementById('calModal').addEventListener('click', e => { if(e.target.id==='calModal') document.getElementById('calModal').classList.remove('open'); });
+document.getElementById('calSave').onclick = () => {
+  const s = document.getElementById('calStartDate').value;
+  const e = document.getElementById('calEndDate').value;
+  if(!s || !e) return;
+  const start = new Date(s + 'T12:00:00'), end = new Date(e + 'T12:00:00');
+  if(end < start) return;
+  state.challenge = { start: s, end: e };
+  state.profile.startDate = s;
+  render();
+  document.getElementById('calModal').classList.remove('open');
+};
+
+</script>
+
+<div class="drawer" id="calModal">
+  <div class="panel" style="padding:20px">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px">
+      <h2 style="margin:0;font-size:20px">🗓 Настройка челленджа</h2>
+      <button class="icon-btn" id="closeCalModal">✕</button>
+    </div>
+    <div class="group">
+      <div class="group-title">Диапазон дат</div>
+      <div class="inline">
+        <div class="field"><label>Начало</label><input class="input" id="calStartDate" type="date"></div>
+        <div class="field"><label>Конец</label><input class="input" id="calEndDate" type="date"></div>
+      </div>
+      <div id="calDuration" style="margin-top:12px;font-size:13px;font-weight:600;color:var(--gold);text-align:center;padding:12px;background:rgba(243,197,90,.08);border-radius:12px;border:1px solid rgba(243,197,90,.18)"></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px">
+      <button class="secondary" id="calCancel">Отмена</button>
+      <button class="primary" id="calSave">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
